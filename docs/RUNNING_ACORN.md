@@ -140,10 +140,12 @@ Total wall time was about 47 s, with about 1.3 GB peak RAM. On the 5 printed que
 
 ```bash
 make -C build -j$(nproc) faiss_test
-cd build && ctest -j$(nproc)
+cd build && OMP_NUM_THREADS=1 ctest -j$(nproc) --output-on-failure
 ```
 
-These are the inherited FAISS C++ tests. None of them exercise ACORN.
+These are the inherited FAISS C++ tests. None of them exercise ACORN. On our test machine all 85 passed in about 76 s.
+
+Set `OMP_NUM_THREADS=1` for the test run. Without it, every test starts one OpenMP thread per core while `ctest -j` also runs tests in parallel. That oversubscribes the CPU, and our first run took over 50 minutes without finishing.
 
 ## 6. Cleanup
 
